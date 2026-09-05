@@ -1,0 +1,6 @@
+{
+  "name": "小蜜蜂射擊遊戲",
+  "description": "經典復古街機小蜜蜂太空射擊遊戲，重現編隊移動、俯衝襲擊、8-bit 音效與積分挑戰。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
