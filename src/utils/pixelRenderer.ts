@@ -42,43 +42,45 @@ export class PixelRenderer {
     ctx.restore();
   }
 
-  // Draw single pixel art fighter
+  // Draw single "Comet Dart" fighter (original design)
   private static drawSingleFighter(ctx: CanvasRenderingContext2D, x: number, y: number, frame: number) {
     const px = Math.round(x);
     const py = Math.round(y);
 
-    // Fuselage (White)
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(px + 13, py + 4, 6, 22);
-    ctx.fillRect(px + 11, py + 12, 10, 10);
+    // Swept arrowhead hull (warm white)
+    ctx.fillStyle = '#fff3e0';
+    ctx.beginPath();
+    ctx.moveTo(px + 16, py - 2);
+    ctx.lineTo(px + 26, py + 22);
+    ctx.lineTo(px + 16, py + 17);
+    ctx.lineTo(px + 6, py + 22);
+    ctx.closePath();
+    ctx.fill();
 
-    // Main Wings (Blue/Cyan)
-    ctx.fillStyle = '#00e5ff';
-    ctx.fillRect(px + 4, py + 16, 24, 6);
-    ctx.fillRect(px + 7, py + 12, 18, 5);
+    // Side fins (orange)
+    ctx.fillStyle = '#ff7a1a';
+    ctx.fillRect(px + 2, py + 20, 6, 6);
+    ctx.fillRect(px + 24, py + 20, 6, 6);
+    ctx.fillRect(px + 15, py + 6, 2, 10);
 
-    // Red wing tips and nose cone
-    ctx.fillStyle = '#ff1744';
-    ctx.fillRect(px + 14, py - 2, 4, 6); // Nose cone
-    ctx.fillRect(px + 1, py + 18, 4, 8);  // Left wingtip
-    ctx.fillRect(px + 27, py + 18, 4, 8); // Right wingtip
+    // Canopy (violet)
+    ctx.fillStyle = '#b388ff';
+    ctx.fillRect(px + 14, py + 9, 4, 4);
 
-    // Cockpit glass (Yellow / Gold)
-    ctx.fillStyle = '#ffd600';
-    ctx.fillRect(px + 14, py + 8, 4, 5);
-
-    // Thruster flame animation (flickering orange/yellow)
-    const flameH = (frame % 4 < 2) ? 6 : 9;
-    ctx.fillStyle = '#ff9100';
-    ctx.fillRect(px + 13, py + 26, 6, flameH);
-    ctx.fillStyle = '#ffff00';
-    ctx.fillRect(px + 14, py + 26, 4, Math.max(2, flameH - 3));
+    // Twin ion thrusters (teal flicker)
+    const flameH = (frame % 4 < 2) ? 5 : 8;
+    ctx.fillStyle = '#1de9b6';
+    ctx.fillRect(px + 9, py + 22, 3, flameH);
+    ctx.fillRect(px + 20, py + 22, 3, flameH);
+    ctx.fillStyle = '#e0fff7';
+    ctx.fillRect(px + 10, py + 22, 1, Math.max(2, flameH - 3));
+    ctx.fillRect(px + 21, py + 22, 1, Math.max(2, flameH - 3));
   }
 
-  // Draw enemy with authentic Galaga shapes & wing animation
+  // Draw Starhive enemy with pulse animation
   public static drawEnemy(ctx: CanvasRenderingContext2D, enemy: Enemy, frame: number) {
     ctx.save();
-    
+
     // Rotate towards movement direction when diving
     ctx.translate(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2);
     if (enemy.state === 'diving') {
@@ -88,136 +90,126 @@ export class PixelRenderer {
     const ox = -enemy.width / 2;
     const oy = -enemy.height / 2;
 
-    const wingFlap = Math.sin(frame * 0.15 + enemy.animFrame) > 0;
+    const pulse = Math.sin(frame * 0.15 + enemy.animFrame) > 0;
 
     if (enemy.type === 'boss') {
-      this.drawBossAlien(ctx, ox, oy, enemy.health === 1, wingFlap);
+      this.drawCoreWarden(ctx, ox, oy, enemy.health === 1, pulse, frame);
     } else if (enemy.type === 'butterfly') {
-      this.drawButterflyAlien(ctx, ox, oy, wingFlap);
+      this.drawRayScout(ctx, ox, oy, pulse);
     } else {
-      this.drawBeeAlien(ctx, ox, oy, wingFlap);
+      this.drawSparkDrone(ctx, ox, oy, pulse);
     }
 
     ctx.restore();
   }
 
-  // Boss Galaga Alien (Green/Yellow, or Blue when damaged to 1 HP)
-  private static drawBossAlien(
+  // Core Warden: hexagonal crystal with orbiting shards (turns red-cracked at 1 HP)
+  private static drawCoreWarden(
     ctx: CanvasRenderingContext2D,
     x: number,
     y: number,
     isDamaged: boolean,
-    wingFlap: boolean
+    pulse: boolean,
+    frame: number
   ) {
-    const mainColor = isDamaged ? '#2979ff' : '#00e676';
-    const subColor = isDamaged ? '#82b1ff' : '#ffea00';
-    const darkColor = isDamaged ? '#1a237e' : '#1b5e20';
+    const cx = x + 14;
+    const cy = y + 11;
+    const shell = isDamaged ? '#ff5252' : '#e040fb';
+    const inner = isDamaged ? '#ffcdd2' : '#f3e5f5';
 
-    // Main Crown / Horns
-    ctx.fillStyle = subColor;
-    ctx.fillRect(x + 6, y, 4, 6);
-    ctx.fillRect(x + 18, y, 4, 6);
-    ctx.fillRect(x + 10, y + 2, 8, 4);
+    // Hexagon shell
+    ctx.fillStyle = shell;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 6 + (i * Math.PI) / 3;
+      const r = pulse ? 11 : 10;
+      const hx = cx + Math.cos(a) * r;
+      const hy = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+    }
+    ctx.closePath();
+    ctx.fill();
 
-    // Head / Eye area
-    ctx.fillStyle = mainColor;
-    ctx.fillRect(x + 4, y + 6, 20, 10);
+    // Inner core + single eye slit
+    ctx.fillStyle = inner;
+    ctx.fillRect(cx - 5, cy - 4, 10, 8);
+    ctx.fillStyle = '#212121';
+    ctx.fillRect(cx - 4, cy - 1, 8, 2);
+    if (isDamaged) {
+      ctx.fillStyle = '#212121';
+      ctx.fillRect(cx + 2, cy - 8, 2, 5);
+      ctx.fillRect(cx - 4, cy + 4, 2, 4);
+    }
+
+    // Two orbiting shards
+    ctx.fillStyle = '#ffd740';
+    for (let i = 0; i < 2; i++) {
+      const a = frame * 0.12 + i * Math.PI;
+      const sx = cx + Math.cos(a) * 15;
+      const sy = cy + Math.sin(a) * 6;
+      ctx.fillRect(Math.round(sx) - 2, Math.round(sy) - 2, 4, 4);
+    }
+  }
+
+  // Ray Scout: manta-shaped glider with rippling fins
+  private static drawRayScout(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    pulse: boolean
+  ) {
+    const finY = pulse ? 4 : 8;
+
+    // Fins
+    ctx.fillStyle = '#7c4dff';
+    ctx.beginPath();
+    ctx.moveTo(x + 12, y + 3);
+    ctx.lineTo(x, y + finY + 6);
+    ctx.lineTo(x + 8, y + 14);
+    ctx.lineTo(x + 16, y + 14);
+    ctx.lineTo(x + 24, y + finY + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Body ridge
+    ctx.fillStyle = '#b2ff59';
+    ctx.fillRect(x + 10, y + 4, 4, 12);
+
+    // Tail
+    ctx.fillStyle = '#7c4dff';
+    ctx.fillRect(x + 11, y + 16, 2, 6);
 
     // Eyes
-    ctx.fillStyle = '#ff1744';
-    ctx.fillRect(x + 7, y + 8, 3, 3);
-    ctx.fillRect(x + 18, y + 8, 3, 3);
-
-    // Center jewel / Core
-    ctx.fillStyle = isDamaged ? '#ff1744' : '#00e5ff';
-    ctx.fillRect(x + 12, y + 9, 4, 4);
-
-    // Thorax & Body
-    ctx.fillStyle = darkColor;
-    ctx.fillRect(x + 6, y + 16, 16, 6);
-
-    // Claws / Mandibles (Animates slightly)
-    ctx.fillStyle = subColor;
-    if (wingFlap) {
-      ctx.fillRect(x + 1, y + 8, 4, 12);
-      ctx.fillRect(x + 23, y + 8, 4, 12);
-    } else {
-      ctx.fillRect(x + 2, y + 10, 4, 12);
-      ctx.fillRect(x + 22, y + 10, 4, 12);
-    }
-  }
-
-  // Red Butterfly (Mid-tier guard alien)
-  private static drawButterflyAlien(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    wingFlap: boolean
-  ) {
-    // Antennae
-    ctx.fillStyle = '#ffd600';
-    ctx.fillRect(x + 6, y, 3, 4);
-    ctx.fillRect(x + 15, y, 3, 4);
-
-    // Body
-    ctx.fillStyle = '#ff1744';
-    ctx.fillRect(x + 8, y + 4, 8, 14);
-
-    // White chest highlight
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(x + 10, y + 6, 4, 4);
-
-    // Flapping Wings
-    ctx.fillStyle = '#ff9100';
-    if (wingFlap) {
-      ctx.fillRect(x + 2, y + 2, 6, 12);
-      ctx.fillRect(x + 16, y + 2, 6, 12);
-      ctx.fillStyle = '#ffd600';
-      ctx.fillRect(x, y + 5, 4, 6);
-      ctx.fillRect(x + 20, y + 5, 4, 6);
-    } else {
-      ctx.fillRect(x + 1, y + 6, 7, 12);
-      ctx.fillRect(x + 16, y + 6, 7, 12);
-      ctx.fillStyle = '#ffd600';
-      ctx.fillRect(x, y + 9, 3, 6);
-      ctx.fillRect(x + 21, y + 9, 3, 6);
-    }
+    ctx.fillRect(x + 7, y + 9, 2, 2);
+    ctx.fillRect(x + 15, y + 9, 2, 2);
   }
 
-  // Yellow Bee (Common drone)
-  private static drawBeeAlien(
+  // Spark Drone: round orb with three dangling tendrils
+  private static drawSparkDrone(
     ctx: CanvasRenderingContext2D,
     x: number,
     y: number,
-    wingFlap: boolean
+    pulse: boolean
   ) {
-    // Body (Yellow with stripes)
-    ctx.fillStyle = '#ffd600';
-    ctx.fillRect(x + 6, y + 2, 12, 14);
-    
-    // Red Stinger
-    ctx.fillStyle = '#ff1744';
-    ctx.fillRect(x + 10, y + 16, 4, 4);
+    // Orb
+    ctx.fillStyle = '#18ffff';
+    ctx.beginPath();
+    ctx.arc(x + 12, y + 8, 7, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Eyes (Cyan)
-    ctx.fillStyle = '#00e5ff';
+    // Highlight + visor
+    ctx.fillStyle = '#e0f7fa';
     ctx.fillRect(x + 8, y + 4, 3, 3);
-    ctx.fillRect(x + 13, y + 4, 3, 3);
+    ctx.fillStyle = '#006064';
+    ctx.fillRect(x + 8, y + 9, 8, 2);
 
-    // Dark stripes
-    ctx.fillStyle = '#212121';
-    ctx.fillRect(x + 7, y + 9, 10, 2);
-    ctx.fillRect(x + 8, y + 13, 8, 2);
-
-    // Wings (Blue translucent flutter)
-    ctx.fillStyle = '#00e5ff';
-    if (wingFlap) {
-      ctx.fillRect(x + 1, y + 3, 5, 8);
-      ctx.fillRect(x + 18, y + 3, 5, 8);
-    } else {
-      ctx.fillRect(x, y + 6, 6, 8);
-      ctx.fillRect(x + 18, y + 6, 6, 8);
-    }
+    // Tendrils (sway)
+    ctx.fillStyle = '#ff8a65';
+    const sway = pulse ? 1 : -1;
+    ctx.fillRect(x + 6 + sway, y + 14, 2, 6);
+    ctx.fillRect(x + 11, y + 15, 2, 7);
+    ctx.fillRect(x + 16 - sway, y + 14, 2, 6);
   }
 
   // Draw Power-Up Drop
@@ -263,17 +255,20 @@ export class PixelRenderer {
 
   // Draw Life indicator ship (mini)
   public static drawMiniFighter(ctx: CanvasRenderingContext2D, x: number, y: number) {
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(x + 5, y + 2, 4, 10);
-    ctx.fillStyle = '#00e5ff';
-    ctx.fillRect(x + 2, y + 6, 10, 3);
-    ctx.fillStyle = '#ff1744';
-    ctx.fillRect(x + 6, y, 2, 3);
-    ctx.fillRect(x, y + 7, 2, 4);
-    ctx.fillRect(x + 12, y + 7, 2, 4);
+    ctx.fillStyle = '#fff3e0';
+    ctx.beginPath();
+    ctx.moveTo(x + 7, y);
+    ctx.lineTo(x + 13, y + 12);
+    ctx.lineTo(x + 7, y + 9);
+    ctx.lineTo(x + 1, y + 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ff7a1a';
+    ctx.fillRect(x, y + 10, 3, 3);
+    ctx.fillRect(x + 11, y + 10, 3, 3);
   }
 
-  // Draw Stage Badge Flag (Galaga style)
+  // Draw Stage Badges (pennants for 5s, stars for 1s)
   public static drawStageBadges(ctx: CanvasRenderingContext2D, startX: number, y: number, stage: number) {
     let currentX = startX;
     

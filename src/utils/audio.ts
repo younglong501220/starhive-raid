@@ -80,7 +80,7 @@ class SoundManager {
     osc.stop(now + 0.16);
   }
 
-  // Galaga Dive Siren (Classic swoop descending pitch)
+  // Dive siren (swoop descending pitch)
   public playDiveSwoop() {
     if (this.isMuted) return;
     this.init();

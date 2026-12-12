@@ -30,12 +30,12 @@ import {
 const CANVAS_WIDTH = 480;
 const CANVAS_HEIGHT = 640;
 
-export const GalagaGame: React.FC = () => {
+export const StarhiveGame: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // High score loaded from localStorage
   const [stats, setStats] = useState<GameStats>(() => {
-    const saved = localStorage.getItem('galaga_high_score');
+    const saved = (localStorage.getItem('starhive_high_score') ?? localStorage.getItem('galaga_high_score'));
     return {
       score: 0,
       highScore: saved ? parseInt(saved, 10) : 10000,
@@ -159,7 +159,7 @@ export const GalagaGame: React.FC = () => {
         let health = 1;
 
         if (r === 0) {
-          // Top row: Boss Galaga (Row 0, center 4 are bosses, ends are empty or butterflies)
+          // Top row: Core Wardens (Row 0, center 4 are bosses, ends are empty or butterflies)
           if (c >= 2 && c <= 5) {
             type = 'boss';
             points = 150;
@@ -528,7 +528,7 @@ export const GalagaGame: React.FC = () => {
                 s.stats.score += earnedPoints;
                 if (s.stats.score > s.stats.highScore) {
                   s.stats.highScore = s.stats.score;
-                  localStorage.setItem('galaga_high_score', s.stats.highScore.toString());
+                  localStorage.setItem('starhive_high_score', s.stats.highScore.toString());
                 }
 
                 spawnExplosion(e.x + e.width / 2, e.y + e.height / 2, e.type === 'boss' ? '#00e676' : e.type === 'butterfly' ? '#ff1744' : '#ffd600', 22);
@@ -807,7 +807,7 @@ export const GalagaGame: React.FC = () => {
 
             if (p.type === 'dual') {
               s.player.isDualFighter = true;
-              spawnFloatingText(s.player.x, s.player.y - 20, 'DUAL FIGHTER!', '#00e5ff');
+              spawnFloatingText(s.player.x, s.player.y - 20, 'TWIN DART!', '#00e5ff');
             } else if (p.type === 'shield') {
               s.player.shieldActive = true;
               s.player.shieldTimer = 600; // 10 seconds of shield
@@ -999,31 +999,31 @@ export const GalagaGame: React.FC = () => {
             ctx.fillStyle = '#ffd600';
             ctx.font = '22px "Press Start 2P", monospace';
             ctx.textAlign = 'center';
-            ctx.fillText('GALAXIAN', CANVAS_WIDTH / 2, 180);
+            ctx.fillText('STARHIVE', CANVAS_WIDTH / 2, 180);
 
             ctx.fillStyle = '#00e5ff';
             ctx.font = '16px "Press Start 2P", monospace';
-            ctx.fillText('小 蜜 蜂', CANVAS_WIDTH / 2, 220);
+            ctx.fillText('星 巢 突 擊', CANVAS_WIDTH / 2, 220);
 
             // Enemy Point Table
             ctx.font = '10px "Press Start 2P", monospace';
             const tableY = 275;
             
             // Boss
-            ctx.fillStyle = '#00e676';
-            ctx.fillText('BOSS ALIEN', CANVAS_WIDTH / 2 - 50, tableY);
+            ctx.fillStyle = '#e040fb';
+            ctx.fillText('CORE WARDEN', CANVAS_WIDTH / 2 - 50, tableY);
             ctx.fillStyle = '#ffffff';
             ctx.fillText('150 PTS (400 DIVE)', CANVAS_WIDTH / 2 + 65, tableY);
 
             // Butterfly
-            ctx.fillStyle = '#ff1744';
-            ctx.fillText('BUTTERFLY', CANVAS_WIDTH / 2 - 50, tableY + 30);
+            ctx.fillStyle = '#b388ff';
+            ctx.fillText('RAY SCOUT', CANVAS_WIDTH / 2 - 50, tableY + 30);
             ctx.fillStyle = '#ffffff';
             ctx.fillText('80 PTS (160 DIVE)', CANVAS_WIDTH / 2 + 65, tableY + 30);
 
             // Bee
-            ctx.fillStyle = '#ffd600';
-            ctx.fillText('DRONE BEE', CANVAS_WIDTH / 2 - 50, tableY + 60);
+            ctx.fillStyle = '#18ffff';
+            ctx.fillText('SPARK DRONE', CANVAS_WIDTH / 2 - 50, tableY + 60);
             ctx.fillStyle = '#ffffff';
             ctx.fillText('50 PTS (100 DIVE)', CANVAS_WIDTH / 2 + 65, tableY + 60);
 
@@ -1036,7 +1036,7 @@ export const GalagaGame: React.FC = () => {
 
             ctx.fillStyle = '#82b1ff';
             ctx.font = '9px "Press Start 2P", monospace';
-            ctx.fillText('© 1981-2026 RETRO ARCADE', CANVAS_WIDTH / 2, 540);
+            ctx.fillText('STARHIVE PROJECT 2026', CANVAS_WIDTH / 2, 540);
             ctx.textAlign = 'left';
           } else if (s.gameState === 'stage_intro') {
             ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
@@ -1138,7 +1138,7 @@ export const GalagaGame: React.FC = () => {
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
           <span className="font-['Press_Start_2P'] text-[11px] tracking-wider text-[#00e5ff] font-bold">
-            GALAXIAN • 小蜜蜂
+            STARHIVE • 星巢突擊
           </span>
         </div>
 
