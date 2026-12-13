@@ -1282,7 +1282,7 @@ export const StarhiveGame: React.FC = () => {
         {/* Operational Help and Feature Toggles */}
         <div className="flex items-center justify-between text-[11px] text-gray-400 font-sans pt-1">
           <div className="flex items-center gap-1.5">
-            <label className="flex items-center gap-1 cursor-pointer select-none text-gray-300 hover:text-white">
+            <label className="flex items-center gap-1 min-h-11 pr-2 cursor-pointer select-none text-gray-300 hover:text-white">
               <input
                 id="auto-fire-checkbox"
                 type="checkbox"
