@@ -1,6 +1,0 @@
-{
-  "name": "星巢突擊 STARHIVE",
-  "description": "原創復古太空射擊：擊落星巢裡的光點無人機、魟型斥候與晶核守衛，體驗編隊移動、俯衝襲擊、8-bit 音效與積分挑戰。",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
